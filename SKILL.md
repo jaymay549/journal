@@ -1,6 +1,6 @@
 ---
 name: journal
-description: Generate a daily work journal entry from git activity and working tree state. Use this skill whenever the user asks to write a journal entry, daily log, end-of-day summary, standup notes, or changelog from their codebase. Also trigger when the user says "journal", "what did I do today", "summarize today's work", "daily entry", "work log", or asks to document recent git commits in narrative form. Produces a rich narrative journal file plus a rolling project summary.
+description: Use when the user wants to capture or summarize recent development work as prose — a journal entry, daily log, work log/worklog, dev diary, end-of-day or end-of-week/weekly summary, standup or sync notes, changelog, release notes, or retrospective built from a repo's git history. Triggers on "journal", "what did I do today", "summarize today's work", "summarize this week's work", "daily entry", "work log", "standup notes", "changelog", "release notes", or "document recent commits in narrative form". Covers all branches and contributors, not just the current user, and includes uncommitted work.
 argument-hint: [optional-date-YYYY-MM-DD]
 allowed-tools: Read Bash Grep Glob Edit Write
 ---
@@ -21,9 +21,11 @@ Run these commands to collect the day's work:
 
 1. **Today's commits across ALL branches** — start with a lightweight pass, then pull full diffs only where needed:
    ```bash
-   git fetch origin
-   git log --since="<date> 00:00" --until="<date> 23:59" --all --format="%H %s %an"
+   git fetch --all --quiet 2>/dev/null || true   # best-effort: skip if offline or no remote
+   git log --since="<date> 00:00:00" --until="<date> 23:59:59" --all --format="%H %s %an"
    ```
+   The full `00:00:00`–`23:59:59` window matters: a bare `23:59` parses as `23:59:00` and silently drops the last minute of the day. `git fetch` is best-effort — never block the journal on a fetch failure, missing `origin`, or being offline; just journal the local history.
+
    Then for each commit, start with `git show <hash> --stat` to get the file list and churn. Only run `git show <hash>` (full diff) when the subject line is ambiguous, the change is non-trivial, or you need the diff to write the narrative. Skipping full diffs on obvious commits (lockfile bumps, version tags, trivial typo fixes) keeps the context window usable on busy days.
 
    IMPORTANT: Do NOT filter by `--author`. Capture ALL contributors' work across ALL branches.
@@ -36,6 +38,7 @@ Run these commands to collect the day's work:
    git diff --cached
    git status
    ```
+   These commands only see the **current worktree**. If the repo uses worktrees (`git worktree list` shows more than one), in-progress changes in the others won't appear here. Check `git worktree list`, and for any other worktree with today's activity either gather its uncommitted state too or explicitly note it wasn't captured.
 
 3. **Branches worked on**:
    ```bash
@@ -46,6 +49,8 @@ Run these commands to collect the day's work:
 4. **Read any existing journal entries** from the output directory (default `docs/journal/`) to understand prior context, what was previously in-progress, and what open items may now be resolved.
 
 ## Step 2: Write the Daily Entry
+
+**First, sanity-check there's something to write.** If Step 1 surfaced no commits and no uncommitted changes for the date, do NOT fabricate an entry. Tell the user the day looks empty and ask whether to try a different date, a different repo, or include other branches — then stop.
 
 Create (or overwrite) the file: `<output-dir>/<YYYY-MM-DD>.md` (default `docs/journal/<YYYY-MM-DD>.md`)
 

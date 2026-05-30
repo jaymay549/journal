@@ -19,28 +19,43 @@ See [`examples/`](examples/) for sample output.
 
 ## Install
 
-**Per-project** (recommended — the journal lives with the repo):
+**Recommended — the [`skills`](https://github.com/vercel-labs/skills) CLI.** One command, no manual file copying, and it installs into whichever agents you have (Claude Code, Codex, Cursor, and more):
+
+```bash
+# Per-project (the journal lives with the repo)
+npx skills add jaymay549/journal
+
+# User-wide (available in every repo)
+npx skills add jaymay549/journal --global
+```
+
+<details>
+<summary>Manual install (curl or git clone)</summary>
+
+**Per-project:**
 
 ```bash
 mkdir -p .claude/skills/journal
-curl -fsSL https://raw.githubusercontent.com/Jaymay549/journal/main/SKILL.md \
+curl -fsSL https://raw.githubusercontent.com/jaymay549/journal/main/SKILL.md \
   -o .claude/skills/journal/SKILL.md
 ```
 
-**User-wide** (available in every repo):
+**User-wide:**
 
 ```bash
 mkdir -p ~/.claude/skills/journal
-curl -fsSL https://raw.githubusercontent.com/Jaymay549/journal/main/SKILL.md \
+curl -fsSL https://raw.githubusercontent.com/jaymay549/journal/main/SKILL.md \
   -o ~/.claude/skills/journal/SKILL.md
 ```
 
-Or just clone and copy:
+Or clone and copy:
 
 ```bash
-git clone https://github.com/Jaymay549/journal.git
+git clone https://github.com/jaymay549/journal.git
 cp journal/SKILL.md .claude/skills/journal/SKILL.md
 ```
+
+</details>
 
 ## Usage
 
